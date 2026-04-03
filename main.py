@@ -213,6 +213,8 @@ selected_categ = list_categ[0]
 dico_categ = vocabulaire[selected_categ]
 list_mot = list(dico_categ.keys())
 
+liste_nb_mot = ["5","10","15","20","Max"]
+nb_mot_choisit = "5"
 
 value = ""
 
@@ -231,6 +233,7 @@ nb_mot = 4
 
 df_result = pd.DataFrame(columns = ["Mot","Guess","Trad","Temps"])
 
+######### Definition de fonction
 
 def display_list(liste):
     taille = len(liste)
@@ -241,6 +244,14 @@ def display_list(liste):
             char = char + " ou "
     return char
 
+
+def changer_nb_mot(state):
+
+    if state.nb_mot_choisit == "Max":
+        state.nb_mot == len(state.list_mot)
+    else:
+        state.nb_mot = int(state.nb_mot_choisit)
+        
 def selectionner_mode(state):
     if state.mode_trad == "Anglais -> Francais":
         state.vocabulaire = vocabulaire_en_fr
@@ -296,7 +307,7 @@ def change_category(state):
     state.value = ""
         
 
-    
+######### Affichage de l'interface
 
 
 
@@ -312,8 +323,14 @@ with tgb.Page() as page:
                                     on_change=selectionner_categ,
                                     dropdown=True,
                                 )
+                    
                 with tgb.part():
-                    tgb.number("{nb_mot}")
+                    tgb.slider(
+                                "{nb_mot_choisit}",
+                                lov = liste_nb_mot,
+                                on_change=changer_nb_mot,
+                            )
+                    
                 with tgb.part():
                     tgb.selector(
                                     value="{mode_trad_selected}",
@@ -321,11 +338,18 @@ with tgb.Page() as page:
                                     on_change=selectionner_mode,
                                     dropdown=True,
                                 )
+                    
                 with tgb.part():
-                    tgb.button("Commencer", on_action=commencer)
+                    tgb.button(
+                                "Commencer", 
+                                on_action=commencer
+                                )
                 with tgb.part():
-                    tgb.input("{value}",
-                            change_delay = -1, on_action=change_category)
+                    tgb.input(
+                                "{value}",
+                                change_delay = -1,
+                                on_action=change_category
+                            )
                 with tgb.part():
                     tgb.text("{mot}")
                 with tgb.part():
@@ -335,4 +359,6 @@ with tgb.Page() as page:
                 with tgb.part():
                     tgb.text("Temps : {affichage_temps} sec")   
             tgb.table("{df_result}", columns="Mot;Guess;Trad;Temps")
+
+
 Gui(page=page).run(refresh=0.1,title="Sales", dark_mode=False, debug=True)
