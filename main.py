@@ -3,15 +3,15 @@ import taipy.gui.builder as tgb
 import random
 import time
 import pandas as pd
-
 import plotly.express as px
-fig = px.bar(x=["a", "b", "c"], y=[1, 3, 2])
-
-
+import plotly.graph_objects as go
 
 start_time = time.time()
 affichage_temps = time.time() - start_time
+
 ######### Vocabulaire
+df_result_histo = pd.read_csv('df_result_histo.csv')
+
 
 vocabulaire_en_fr = {
     "Condition": {
@@ -257,6 +257,7 @@ def selectionner_categ(state):
     state.liste_nb_mot = bon_format_liste(state.list_mot)
     print(state.liste_nb_mot)
     print("###########")
+
 def commencer(state):
     print(state.list_mot)
     state.df_result = pd.DataFrame(columns = ["Mot","Guess","Trad","Temps"])
@@ -298,6 +299,8 @@ def change_category(state):
 
 ######### Initialisation des varivables
 
+
+## Diff vocab
 mode_trad = ["Anglais -> Francais", "Francais -> Anglais", "Mix"]
 mode_trad_selected = "Anglais -> Francais"
 
@@ -326,6 +329,17 @@ guess_result = ""
 nb_mot = liste_nb_mot[0]
 
 df_result = pd.DataFrame(columns = ["Mot","Guess","Trad","Temps"])
+
+df_result_histo_filtered = df_result_histo[(df_result_histo["vocab"] == selected_categ) 
+                                           & (df_result_histo["mode"] == mode_trad_selected) 
+                                           & (df_result_histo["run_nb_mots"] == int(nb_mot_choisit))]
+print(df_result_histo_filtered)
+
+fig = go.Figure([go.Scatter(x=df_result_histo_filtered['date'], y=df_result_histo_filtered['result'])])
+
+
+
+##
 
 
         
