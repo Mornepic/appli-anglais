@@ -272,7 +272,7 @@ def commencer(state):
     state.mot = state.run_mot[0]
     state.trad = state.run_trad[0]
 
-def change_category(state):
+def run(state):
     print("|",state.value, "|",str(state.trad), "|",state.score,"|")
     if state.value in state.trad:
         state.score = state.score + 1
@@ -283,17 +283,24 @@ def change_category(state):
     print("2")
     print(state.guess_result)
     ligne = pd.DataFrame({"Mot" :state.mot ,"Guess" :state.value ,"Trad":[state.guess_result],"Temps":state.affichage_temps})
-    print("2")
-    state.df_result = pd.concat([state.df_result, ligne], ignore_index=True)
-    if state.index +1  != len(state.run_mot):
-
+    if (state.index +1)  == len(state.run_mot):
+        state.df_result = pd.concat([state.df_result, ligne], ignore_index=True)
+        state.index +=1
+    if state.index +1  < len(state.run_mot):
+        state.df_result = pd.concat([state.df_result, ligne], ignore_index=True)
         state.index +=1
         state.mot = state.run_mot[state.index]
         state.trad = state.run_trad[state.index]
+    
     else:
         state.mot = "Finish ! score : " + str(state.score)
         state.score = 0
         state.affichage_temps = 0
+        ligne_score = pd.DataFrame({"vocab" :state.selected_categ ,
+                                    "date" :state.value ,
+                                    "mode":[state.guess_result],
+                                    "run_nb_mots":[state.guess_result],
+                                    "result":state.affichage_temps})
 
     state.value = ""
 
@@ -385,7 +392,7 @@ with tgb.Page() as page:
                     tgb.input(
                                 "{value}",
                                 change_delay = -1,
-                                on_action=change_category
+                                on_action=run
                             )
                 with tgb.part():
                     tgb.text("{mot}")
