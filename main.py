@@ -3,6 +3,12 @@ import taipy.gui.builder as tgb
 import random
 import time
 import pandas as pd
+
+import plotly.express as px
+fig = px.bar(x=["a", "b", "c"], y=[1, 3, 2])
+
+
+
 start_time = time.time()
 affichage_temps = time.time() - start_time
 ######### Vocabulaire
@@ -202,38 +208,19 @@ vocabulaire_fr_en = {
     }
 }
 
-######### Initialisation des varivables
-
-mode_trad = ["Anglais -> Francais", "Francais -> Anglais", "Mix"]
-mode_trad_selected = "Anglais -> Francais"
-
-vocabulaire = vocabulaire_en_fr
-list_categ = list(vocabulaire.keys())
-selected_categ = list_categ[0]
-dico_categ = vocabulaire[selected_categ]
-list_mot = list(dico_categ.keys())
-
-liste_nb_mot = ["5","10","15","20","Max"]
-nb_mot_choisit = "5"
-
-value = ""
-
-run_mot = None
-run_trad = None
-
-score = 0
-index = 0
-
-mot = ""
-trad = ""
-trad_display = ""
-guess_result = ""
-
-nb_mot = 4
-
-df_result = pd.DataFrame(columns = ["Mot","Guess","Trad","Temps"])
-
 ######### Definition de fonction
+
+def bon_format_liste(ls):
+    if len(ls) <= 5:
+        return ["Max"]
+    if len(ls) <= 10:
+        return ["5","Max"]
+    if len(ls) <= 15:
+        return ["5","10","Max"]
+    if len(ls) <= 20:
+        return ["5","10","15","Max"]
+    else:
+        return ["5","10","15","20","Max"]
 
 def display_list(liste):
     taille = len(liste)
@@ -244,13 +231,15 @@ def display_list(liste):
             char = char + " ou "
     return char
 
-
 def changer_nb_mot(state):
 
     if state.nb_mot_choisit == "Max":
-        state.nb_mot == len(state.list_mot)
+        state.nb_mot = len(state.list_mot)
+        print(len(state.list_mot))
+    
     else:
         state.nb_mot = int(state.nb_mot_choisit)
+    print(state.nb_mot)
         
 def selectionner_mode(state):
     if state.mode_trad == "Anglais -> Francais":
@@ -260,15 +249,16 @@ def selectionner_mode(state):
     state.dico_categ = state.vocabulaire[state.selected_categ]
     state.list_mot = list(state.dico_categ.keys())
 
-
 def selectionner_categ(state):
     state.dico_categ = state.vocabulaire[state.selected_categ]
     state.list_mot = list(state.dico_categ.keys())
-
-
-
-
+    print("###########")
+    print(state.liste_nb_mot)
+    state.liste_nb_mot = bon_format_liste(state.list_mot)
+    print(state.liste_nb_mot)
+    print("###########")
 def commencer(state):
+    print(state.list_mot)
     state.df_result = pd.DataFrame(columns = ["Mot","Guess","Trad","Temps"])
     print(state.nb_mot)
     state.start_time = round(time.time(),2)
@@ -305,6 +295,39 @@ def change_category(state):
         state.affichage_temps = 0
 
     state.value = ""
+
+######### Initialisation des varivables
+
+mode_trad = ["Anglais -> Francais", "Francais -> Anglais", "Mix"]
+mode_trad_selected = "Anglais -> Francais"
+
+vocabulaire = vocabulaire_en_fr
+list_categ = list(vocabulaire.keys())
+selected_categ = list_categ[0]
+dico_categ = vocabulaire[selected_categ]
+list_mot = list(dico_categ.keys())
+
+liste_nb_mot = bon_format_liste(list_mot)
+nb_mot_choisit = "5"
+
+value = ""
+
+run_mot = None
+run_trad = None
+
+score = 0
+index = 0
+
+mot = ""
+trad = ""
+trad_display = ""
+guess_result = ""
+
+nb_mot = liste_nb_mot[0]
+
+df_result = pd.DataFrame(columns = ["Mot","Guess","Trad","Temps"])
+
+
         
 
 ######### Affichage de l'interface
@@ -327,7 +350,7 @@ with tgb.Page() as page:
                 with tgb.part():
                     tgb.slider(
                                 "{nb_mot_choisit}",
-                                lov = liste_nb_mot,
+                                lov = "{liste_nb_mot}",
                                 on_change=changer_nb_mot,
                             )
                     
@@ -359,6 +382,6 @@ with tgb.Page() as page:
                 with tgb.part():
                     tgb.text("Temps : {affichage_temps} sec")   
             tgb.table("{df_result}", columns="Mot;Guess;Trad;Temps")
-
+            tgb.chart(figure = "{fig}")
 
 Gui(page=page).run(refresh=0.1,title="Sales", dark_mode=False, debug=True)
