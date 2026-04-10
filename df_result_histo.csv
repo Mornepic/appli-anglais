@@ -1,4 +1,8 @@
-vocab,date,mode,run_nb_mots,result
-Condition,2015-02-17,Anglais -> Francais,5,2
-Condition,2015-02-18,Anglais -> Francais,5,3
-Condition,2015-02-19,Anglais -> Francais,5,4
+vocab,date,mode,run_nb_mots,result,nb_try
+Condition,2026-04-09 14:16:28,Anglais -> Francais,5,0,1
+Condition,2026-04-10 11:44:25,Anglais -> Francais,5,4,2
+Condition,2026-04-10 12:09:40,Anglais -> Francais,5,4,3
+Condition,2026-04-10 12:11:34,Anglais -> Francais,5,5,4
+Condition,2026-04-10 12:16:21,Anglais -> Francais,5,5,5
+Condition,2026-04-10 12:17:41,Anglais -> Francais,5,4,6
+Condition,2026-04-10 18:47:59,Anglais -> Francais,5,4,7
